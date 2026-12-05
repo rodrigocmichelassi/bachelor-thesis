@@ -349,8 +349,8 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Run SQL operations.")
 
-    parser.add_argument('--prepare_df', type=int, default=1, help='Enrich dataframe with signals')
-    parser.add_argument('--plot_distributions', type=int, default=1, help='Whether to plot data distributions or not')
+    parser.add_argument('--prepare_df', action='store_true', help='Enrich dataframe with signals')
+    parser.add_argument('--plot_distributions', action='store_true', help='Plot data distributions when preparing the dataframe')
     parser.add_argument('--caption_mode', type=str, default='retrieval', help='One of: {retrieval, retrieval_full_caption, classification}')
     
     args = parser.parse_args()
