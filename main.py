@@ -106,8 +106,15 @@ def evaluate_retrieval_model(args, test_loader):
     show_retrieval_metrics(results)
 
 def main(args):
+    if args.evaluate_classifier:
+        args = argparse.Namespace(**{**vars(args), 'training_mode': 'classifier'})
+
     set_seed(args.seed)
     train_loader, test_loader, val_loader = import_data(args)
+
+    if args.evaluate_classifier:
+        evaluate_classifier_model(args, test_loader, build_class_labels())
+        return
 
     if args.training_mode == 'zero_shot':
         run_zero_shot(args, test_loader, log_results=True)
@@ -120,9 +127,6 @@ def main(args):
     if args.training_mode == 'retrieval':
         train_retrieval_model(args, train_loader, val_loader)
         evaluate_retrieval_model(args, test_loader)
-
-    if args.evaluate_classifier:
-        evaluate_classifier_model(args, test_loader, class_labels)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Operations with CLIP model.")
@@ -138,7 +142,7 @@ if __name__ == '__main__':
     parser.add_argument('--retrieval_mode', type=str, default='single_row', help='Which dataset to use for image retrieval training. One of: {single_row, multi_row, combined_captions}')
     parser.add_argument('--mask_same_group', action='store_true', help='Combined captions only: ignore same-group and identical-token captions as loss negatives')
     parser.add_argument('--batch_size', type=int, default=256, help='Train and evaluation batch size')
-    parser.add_argument('--evaluate_classifier', type=int, default=0, help='Run *only* evaluation, model chosen based on lr and l2 weights')
+    parser.add_argument('--evaluate_classifier', action='store_true', help='Evaluate a saved classifier without training')
 
     args = parser.parse_args()
 

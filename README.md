@@ -8,7 +8,7 @@ In this document, we intend to describe how to properly execute the scripts, wha
 
 `./src/notebooks/data-generation.ipynb`: This notebook is responsible for the analysis on the BRSET dataset, its data distribution regarding several signals we have for the dataset and defining how to generate the captions for each image.
 
-`./src/scripts/data-generation.py`: This Python script is used to generate captions for the BRSET dataset. It has three main execution modes
+`./scripts/data-generation.py` generates captions for the BRSET dataset.
 - Prepare Dataframe: gather signals from the BRSET dataset and the YOLO models for Optic Disc and Macula detection, and generate a `.csv` file with annotations for the data.
 - Generate Captions: use the `.csv` file prepared in the previous mode, together with a local LLM, to generate captions for each image. In this dataset, we leverage three possible types of captions:
   - Anatomy captions: focus on the disposal of the Optic Disc and Macula within the image.
@@ -16,13 +16,12 @@ In this document, we intend to describe how to properly execute the scripts, wha
   - Disease captions: whether the retina is healthy or present a specific disease.
 - Class Captions: use the `.csv` file prepared in the first execution mode, with the CLIP ensemble technique, to generate 3 captions that describe if the retinal image is healthy or contains any disease. These captions are simpler, used for classification tasks.
      
-To prepare the dataset for classification or image retrieval, run:
+To prepare the dataframe, plot distributions, and generate retrieval captions, run the following command from the repository root.
 
 ```sh
-cd scripts
-python data-generation.py \
-  --prepare_df {0,1} \
-  --plot_distributions {0,1} \
-  --generate_captions {0,1} \
-  --class_captions {0,1}
+python scripts/data-generation.py --prepare_df --plot_distributions --caption_mode retrieval
 ```
+
+Omit `--prepare_df` to reuse the prepared dataframe. Include `--plot_distributions` alongside `--prepare_df` to plot distributions. Use `--caption_mode classification` to generate classification captions or `--caption_mode retrieval_full_caption` to generate combined retrieval captions.
+
+To evaluate a saved classifier, run `python main.py --evaluate_classifier` with the checkpoint's training options.
